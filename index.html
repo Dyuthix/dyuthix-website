@@ -19,6 +19,7 @@
 <meta name="theme-color" content="#4F46E5">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://dyuthix.com/assets/og-image.jpg">
+<script>document.documentElement.className+=" js";</script>
 <style>
 :root{
   --indigo:#4F46E5;
@@ -215,6 +216,136 @@ dl.reg dd{overflow-wrap:anywhere}
  h1{font-size:42px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   MOTION
+   ═══════════════════════════════════════════════════════════════════════════
+   Restrained on purpose: this page is read by somebody deciding whether to
+   trust a company with their society's data, and a page that performs at them
+   is not reassuring. Nothing here competes with the words — things arrive, and
+   then they sit still.
+
+   THREE RULES THIS FILE KEEPS:
+
+   1. Nothing is hidden unless JavaScript is present to show it again. The
+      `.js` class is set synchronously in <head>; every reveal below is scoped
+      to it, so a failed script leaves a perfectly readable page rather than an
+      empty one.
+   2. Everything stops for prefers-reduced-motion — not "moves less", stops.
+      One block at the end turns the whole file off.
+   3. Only `transform` and `opacity` animate. Both are composited, so none of
+      this costs a layout on the mid-range Android this is mostly read on.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+/* ---------- arriving on scroll ---------- */
+/* Once, not on every pass: a section that re-animates each time it scrolls
+   back into view turns a page into a fairground. The observer unobserves. */
+.js .reveal{opacity:0;transform:translateY(14px)}
+.js .reveal.in{
+  opacity:1;transform:none;
+  transition:opacity .62s cubic-bezier(.22,.61,.36,1),transform .62s cubic-bezier(.22,.61,.36,1);
+}
+/* A stagger small enough to read as one movement rather than a queue. */
+.js .reveal.d1{transition-delay:.07s}
+.js .reveal.d2{transition-delay:.14s}
+.js .reveal.d3{transition-delay:.21s}
+.js .reveal.d4{transition-delay:.28s}
+
+/* ---------- the hero, on load ---------- */
+/* The one orchestrated moment on the page. It runs once, at the top, before
+   anybody has scrolled — so it is the only place where motion is the first
+   thing rather than a response to something the reader did. */
+.js .hero .eyebrow,
+.js .hero h1,
+.js .hero p,
+.js .hero .hero-actions,
+.js .hero .hero-note{opacity:0;transform:translateY(16px)}
+.js .hero.lit .eyebrow,
+.js .hero.lit h1,
+.js .hero.lit p,
+.js .hero.lit .hero-actions,
+.js .hero.lit .hero-note{
+  opacity:1;transform:none;
+  transition:opacity .72s cubic-bezier(.22,.61,.36,1),transform .72s cubic-bezier(.22,.61,.36,1);
+}
+.js .hero.lit .eyebrow{transition-delay:.06s}
+.js .hero.lit h1{transition-delay:.16s}
+.js .hero.lit p{transition-delay:.30s}
+/* The two buttons last, and together: they are what the hero is FOR, so they
+   want to be the thing that settles rather than the thing already sitting
+   there while the sentence above them is still arriving. */
+.js .hero.lit .hero-actions{transition-delay:.44s}
+.js .hero.lit .hero-note{transition-delay:.56s}
+
+/* ---------- the ground the hero sits on ---------- */
+/* Two very slow, very faint lights behind the gradient. At this opacity it is
+   not an effect anybody will name — it is the difference between a header that
+   is a flat rectangle and one that has air in it.
+
+   The existing :after blob keeps its place and gains the drift; the second is
+   new, larger, slower and moving the other way, so the two never resolve into
+   a single obvious pulse. */
+header.hero:after{animation:drift-a 26s ease-in-out infinite alternate}
+header.hero:before{
+  content:"";position:absolute;left:-220px;bottom:-260px;
+  width:640px;height:640px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(242,169,59,.13),transparent 66%);
+  animation:drift-b 34s ease-in-out infinite alternate;
+}
+@keyframes drift-a{
+  from{transform:translate3d(0,0,0) scale(1)}
+  to{transform:translate3d(-38px,26px,0) scale(1.08)}
+}
+@keyframes drift-b{
+  from{transform:translate3d(0,0,0) scale(1)}
+  to{transform:translate3d(46px,-30px,0) scale(1.06)}
+}
+
+/* ---------- things that respond to a pointer ---------- */
+/* The cards had no hover at all, which on a page whose other clickable things
+   lift made them read as disabled. */
+.card{transition:transform .22s cubic-bezier(.22,.61,.36,1),box-shadow .22s ease,border-color .22s ease}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(27,25,48,.09);border-color:rgba(79,70,229,.28)}
+
+/* A nav link that says where it is going before it is clicked. */
+.navlinks a{position:relative}
+.navlinks a:after{
+  content:"";position:absolute;left:0;right:0;bottom:-5px;height:2px;
+  background:var(--indigo);border-radius:2px;
+  transform:scaleX(0);transform-origin:left;
+  transition:transform .26s cubic-bezier(.22,.61,.36,1);
+}
+.navlinks a:hover:after,.navlinks a:focus-visible:after{transform:scaleX(1)}
+
+/* The feature dots are the page's only colour accents; a light pulse as the
+   list arrives is what makes them register as three separate things. */
+.js .feat li:before{transform:scale(0)}
+.js .feat.in li:before{transform:scale(1);transition:transform .42s cubic-bezier(.34,1.56,.64,1)}
+.js .feat.in li:nth-child(1):before{transition-delay:.10s}
+.js .feat.in li:nth-child(2):before{transition-delay:.18s}
+.js .feat.in li:nth-child(3):before{transition-delay:.26s}
+
+/* Keyboard users get the same affordances, and a visible ring. */
+a:focus-visible,.cta:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+
+/* ---------- off ---------- */
+/* Reduce means REDUCE. Not a gentler curve — nothing moves, everything is
+   where it belongs, and the page reads exactly as it did before any of the
+   above existed. This block is last so it wins on equal specificity. */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .reveal,.js .reveal.in,
+  .js .hero .eyebrow,.js .hero h1,.js .hero p,
+  .js .hero .hero-actions,.js .hero .hero-note,
+  .js .hero.lit .eyebrow,.js .hero.lit h1,.js .hero.lit p,
+  .js .hero.lit .hero-actions,.js .hero.lit .hero-note{
+    opacity:1;transform:none;transition:none;
+  }
+  .js .feat li:before,.js .feat.in li:before{transform:scale(1);transition:none}
+  header.hero:after,header.hero:before{animation:none}
+  .card,.card:hover{transition:none;transform:none}
+  .navlinks a:after{transition:none}
+}
 </style>
 </head>
 <body>
@@ -248,28 +379,28 @@ dl.reg dd{overflow-wrap:anywhere}
 
 <section id="about">
   <div class="wrap">
-    <h2>About</h2>
-    <h3>Our own products. A shared purpose.</h3>
-    <p class="lead">We design and build our own software end to end — research, product, engineering and support. Everything we make starts from the same question: what would make the people already around you easier to actually know?</p>
-    <p class="body">Dyuthix Technologies Private Limited is incorporated in Bangalore, Karnataka, and operates from R.M.V. Extension. Our first product is Aangan.</p>
+    <h2 class="reveal">About</h2>
+    <h3 class="reveal d1">Our own products. A shared purpose.</h3>
+    <p class="lead reveal d2">We design and build our own software end to end — research, product, engineering and support. Everything we make starts from the same question: what would make the people already around you easier to actually know?</p>
+    <p class="body reveal d2">Dyuthix Technologies Private Limited is incorporated in Bangalore, Karnataka, and operates from R.M.V. Extension. Our first product is Aangan.</p>
   </div>
 </section>
 
 <section class="alt" id="product">
   <div class="wrap">
-    <h2>Our first product</h2>
+    <h2 class="reveal">Our first product</h2>
     <div class="product">
       <img src="assets/aangan-icon.png" alt="Aangan app icon" width="104" height="104" loading="lazy">
       <div>
-        <h3>Aangan</h3>
-        <p class="lead">Aangan turns a residential community into an actual community — neighbours who know each other, not just people who share a gate.</p>
-        <p class="body">Built for apartment societies and gated communities in India, Aangan brings the life of a community and its everyday running into one place.</p>
+        <h3 class="reveal d1">Aangan</h3>
+        <p class="lead reveal d2">Aangan turns a residential community into an actual community — neighbours who know each other, not just people who share a gate.</p>
+        <p class="body reveal d2">Built for apartment societies and gated communities in India, Aangan brings the life of a community and its everyday running into one place.</p>
         <div class="product-pillars">
           <div><span class="pillar-label">Connect &amp; participate</span><h4>Find a reason to come together.</h4><p>Discover neighbours with shared interests, join groups, and make room for sports, classes and events close to home.</p></div>
           <div><span class="pillar-label">Manage &amp; coordinate</span><h4>Make everyday tasks easier.</h4><p>Bring notices, maintenance dues, amenity bookings and gate management together, with the tools each community needs.</p></div>
         </div>
-        <a class="cta" href="https://aanganapp.in" rel="noopener">Visit aanganapp.in &rarr;</a>
-        <div class="status">
+        <a class="cta reveal d3" href="https://aanganapp.in" rel="noopener">Visit aanganapp.in &rarr;</a>
+        <div class="status reveal d3">
           <span class="pill">Web</span>
           <a class="pill" href="https://apps.apple.com/in/app/aangan-community/id6782353225" target="_blank" rel="noopener">Download for iPhone &rarr;</a>
           <a class="pill" href="https://play.google.com/store/apps/details?id=com.dyuthix.aangan" target="_blank" rel="noopener">Get it on Android &rarr;</a>
@@ -282,8 +413,8 @@ dl.reg dd{overflow-wrap:anywhere}
 
 <section id="who">
   <div class="wrap">
-    <h2>Aangan, for the whole community</h2>
-    <div class="cols">
+    <h2 class="reveal">Aangan, for the whole community</h2>
+    <div class="cols reveal d2">
       <div class="card">
         <span class="tag" style="color:var(--green)">Residents</span>
         <p>Find your people, join things, and get the admin out of the way.</p>
@@ -302,12 +433,12 @@ dl.reg dd{overflow-wrap:anywhere}
 
 <section class="alt" id="how">
   <div class="wrap">
-    <h2>How we work</h2>
-    <h3>Built with the people who use it.</h3>
-    <p class="lead">We build and support Aangan as our own product, working alongside communities to understand the routines, responsibilities and relationships it needs to serve.</p>
-    <p class="body">Every community has its own way of doing things. The product should start by understanding that.</p>
-    <p class="body">We would rather change the software. So before we set anything up, we sit with your committee and learn how your society runs today — the paper register at the gate, the spreadsheet the treasurer keeps. Those are the things the product has to fit around.</p>
-    <ul class="feat">
+    <h2 class="reveal">How we work</h2>
+    <h3 class="reveal d1">Built with the people who use it.</h3>
+    <p class="lead reveal d2">We build and support Aangan as our own product, working alongside communities to understand the routines, responsibilities and relationships it needs to serve.</p>
+    <p class="body reveal d2">Every community has its own way of doing things. The product should start by understanding that.</p>
+    <p class="body reveal d2">We would rather change the software. So before we set anything up, we sit with your committee and learn how your society runs today — the paper register at the gate, the spreadsheet the treasurer keeps. Those are the things the product has to fit around.</p>
+    <ul class="feat reveal d3">
       <li><b>Start from your process.</b> Not from our module list. What already works stays; we only replace what is genuinely costing someone their evenings.</li>
       <li><b>Switch on only what you need.</b> Every module is enabled per community. A society that wants nothing but the community side never sees a billing screen.</li>
       <li><b>Keep improving together.</b> A workflow specific to your society, a report your auditor needs — bring us the details so we can understand what the product should do next.</li>
@@ -317,8 +448,8 @@ dl.reg dd{overflow-wrap:anywhere}
 
 <section id="company">
   <div class="wrap">
-    <h2>Company</h2>
-    <h3>Registered details</h3>
+    <h2 class="reveal">Company</h2>
+    <h3 class="reveal d1">Registered details</h3>
     <dl class="reg">
       <dt>Legal entity name</dt>
       <dd>Dyuthix Technologies Private Limited</dd>
@@ -340,9 +471,9 @@ dl.reg dd{overflow-wrap:anywhere}
 
 <section class="alt" id="contact">
   <div class="wrap">
-    <h2>Contact</h2>
-    <h3>Let’s talk about your community.</h3>
-    <p class="body">Exploring Aangan for your society, or have a question about Dyuthix? Tell us a little about what you have in mind.</p>
+    <h2 class="reveal">Contact</h2>
+    <h3 class="reveal d1">Let’s talk about your community.</h3>
+    <p class="body reveal d2">Exploring Aangan for your society, or have a question about Dyuthix? Tell us a little about what you have in mind.</p>
     <div class="mails">
       <div class="mail">
         <span>General enquiries</span>
@@ -364,5 +495,63 @@ dl.reg dd{overflow-wrap:anywhere}
   </div>
 </footer>
 
+
+<script>
+/* Motion, and only the part CSS cannot do on its own.
+ *
+ * Two jobs: light the hero once on load, and add `.in` to things as they come
+ * into view. Everything about HOW they move is in the stylesheet — this file
+ * decides only WHEN, which keeps the two separable and means a designer can
+ * retune the whole page without reading any JavaScript.
+ *
+ * Reduced motion is honoured HERE as well as in CSS, and not as belt and
+ * braces: the observer is what costs a reader anything on a long page, so
+ * somebody who has asked for less motion should not pay for an observer whose
+ * every effect the stylesheet has already switched off.
+ */
+(function () {
+  var quiet = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var hero = document.querySelector(".hero");
+
+  if (quiet) {
+    // Nothing to schedule: the stylesheet already shows everything. Marking
+    // the hero keeps its selectors in the same state as the rest of the page.
+    if (hero) hero.classList.add("lit");
+    var all = document.querySelectorAll(".reveal");
+    for (var i = 0; i < all.length; i++) all[i].classList.add("in");
+    return;
+  }
+
+  // The hero on the next frame rather than immediately: on a cold load the
+  // element exists before its web font and its gradient have painted, and
+  // starting the transition in that frame makes the first 100ms judder.
+  if (hero) requestAnimationFrame(function () { hero.classList.add("lit"); });
+
+  var items = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) {
+    // An older browser gets the page, just not the arrival.
+    for (var j = 0; j < items.length; j++) items[j].classList.add("in");
+    return;
+  }
+
+  var io = new IntersectionObserver(function (entries) {
+    for (var k = 0; k < entries.length; k++) {
+      if (!entries[k].isIntersecting) continue;
+      entries[k].target.classList.add("in");
+      // ONCE. A section that re-animates every time it scrolls back past turns
+      // a page into a fairground, and it is the single commonest way this
+      // effect is got wrong.
+      io.unobserve(entries[k].target);
+    }
+  }, {
+    // Fires a little before the element's top edge arrives, so the movement
+    // finishes about when it reaches comfortable reading height rather than
+    // starting there.
+    rootMargin: "0px 0px -12% 0px",
+    threshold: 0.08,
+  });
+  for (var m = 0; m < items.length; m++) io.observe(items[m]);
+})();
+</script>
 </body>
 </html>
